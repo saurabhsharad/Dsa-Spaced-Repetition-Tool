@@ -34,23 +34,75 @@
                           th:text="${revision.problem.difficulty}"></span>
                     <span class="badge bg-info text-dark" th:text="${revision.status}"></span>
 
-                    <div class="mt-3 d-flex gap-2">
-                        <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
-                            <input type="hidden" name="solved" value="true">
-                            <button class="btn btn-success btn-sm">✓ Solved</button>
-                        </form>
-                        <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
-                            <input type="hidden" name="solved" value="false">
-                            <button class="btn btn-danger btn-sm">✗ Forgot</button>
-                        </form>
-                        <a th:href="@{/problems/{id}(id=${revision.problem.id})}"
-                           class="btn btn-outline-secondary btn-sm">View</a>
+                    <div class="mt-3" th:id="'action-' + ${revision.id}">
+
+                        <!-- Step 1: default state -->
+                        <div th:id="'step1-' + ${revision.id}" class="d-flex gap-2">
+                            <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
+                                <input type="hidden" name="solved" value="true">
+                                <button class="btn btn-success btn-sm">✓ Solved</button>
+                            </form>
+                            <button type="button" class="btn btn-danger btn-sm"
+                                    th:onclick="'showForgotOptions(' + ${revision.id} + ')'">✗ Forgot</button>
+                            <a th:href="@{/problems/{id}(id=${revision.problem.id})}"
+                               class="btn btn-outline-secondary btn-sm">View</a>
+                        </div>
+
+                        <!-- Step 2: Forgot clicked -> choose Hint or Confirm -->
+                        <div th:id="'step2-' + ${revision.id}" class="d-flex gap-2 mt-2" style="display:none;">
+                            <button type="button" class="btn btn-outline-primary btn-sm"
+                                    th:onclick="'getHint(' + ${revision.id} + ',' + ${revision.problem.id} + ')'">💡 Get Hint</button>
+                            <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
+                                <input type="hidden" name="solved" value="false">
+                                <button class="btn btn-danger btn-sm">Confirm Forgot</button>
+                            </form>
+                        </div>
+
+                        <!-- Step 3: hint text shows here -->
+                        <div th:id="'hintbox-' + ${revision.id}" class="alert alert-info mt-2" style="display:none;"></div>
+
+                        <!-- Step 4: after hint, Solved/Forgot again -->
+                        <div th:id="'step4-' + ${revision.id}" class="d-flex gap-2 mt-2" style="display:none;">
+                            <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
+                                <input type="hidden" name="solved" value="true">
+                                <button class="btn btn-success btn-sm">✓ Solved</button>
+                            </form>
+                            <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
+                                <input type="hidden" name="solved" value="false">
+                                <button class="btn btn-danger btn-sm">✗ Forgot</button>
+                            </form>
+                        </div>
+
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    function showForgotOptions(revisionId) {
+        document.getElementById('step1-' + revisionId).style.display = 'none';
+        document.getElementById('step2-' + revisionId).style.display = 'flex';
+    }
+
+    async function getHint(revisionId, problemId) {
+        const hintBox = document.getElementById('hintbox-' + revisionId);
+        hintBox.style.display = 'block';
+        hintBox.innerText = 'Loading hint...';
+
+        try {
+            const response = await fetch('/problems/' + problemId + '/hint');
+            const hintText = await response.text();
+            hintBox.innerText = hintText;
+        } catch (err) {
+            hintBox.innerText = 'Could not load hint. Try again.';
+        }
+
+        document.getElementById('step2-' + revisionId).style.display = 'none';
+        document.getElementById('step4-' + revisionId).style.display = 'flex';
+    }
+</script>
 
 </body>
 </html>

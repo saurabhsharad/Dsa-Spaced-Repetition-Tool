@@ -1,4 +1,4 @@
-package com.saurabh.dsa_revision;
+package com.saurabh.dsa_revision.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;

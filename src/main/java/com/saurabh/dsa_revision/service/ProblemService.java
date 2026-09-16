@@ -1,5 +1,11 @@
-package com.saurabh.dsa_revision;
+package com.saurabh.dsa_revision.service;
 
+import com.saurabh.dsa_revision.entity.Difficulty;
+import com.saurabh.dsa_revision.entity.Problem;
+import com.saurabh.dsa_revision.entity.Revision;
+import com.saurabh.dsa_revision.entity.RevisionStatus;
+import com.saurabh.dsa_revision.repository.ProblemRepository;
+import com.saurabh.dsa_revision.repository.RevisionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;

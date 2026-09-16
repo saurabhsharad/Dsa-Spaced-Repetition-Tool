@@ -1,6 +1,9 @@
-package com.saurabh.dsa_revision;
+package com.saurabh.dsa_revision.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.saurabh.dsa_revision.service.HintService;
+import com.saurabh.dsa_revision.service.ProblemService;
+import com.saurabh.dsa_revision.entity.Difficulty;
+import com.saurabh.dsa_revision.entity.Problem;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -8,8 +11,20 @@ import org.springframework.web.bind.annotation.*;
 @Controller
 public class ProblemController {
 
-    @Autowired
-    private ProblemService problemService;
+
+    private final ProblemService problemService;
+    private final HintService hintService;
+
+    public ProblemController(ProblemService problemService, HintService hintService) {
+        this.problemService = problemService; // whatever your existing assignment is
+        this.hintService = hintService;
+    }
+
+    @GetMapping("/problems/{id}/hint")
+    @ResponseBody
+    public String getHint(@PathVariable Long id) {
+        return hintService.generateHint(id);
+    }
 
     // Home page - Due Today dashboard
     @GetMapping("/")
