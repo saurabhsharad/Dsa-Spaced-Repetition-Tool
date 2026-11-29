@@ -6,7 +6,7 @@ A Spring Boot app for revising Data Structures & Algorithms problems using space
 
 - **Problem tracking**: log problems with topic, difficulty, link and notes.
 - **Spaced repetition**: each problem gets a revision schedule; the dashboard shows what's due today.
-- **AI hints (RAG)**: when you're stuck, the app retrieves similar reference problems and asks Gemini for a short Socratic hint, a nudge rather than the solution.
+- **AI hints (RAG)**: when you're stuck, the app finds similar reference problems by meaning (Gemini embeddings + tag matching) and asks Gemini for a short Socratic hint, a nudge rather than the solution. Retrieval quality is measured with an evaluation set (see [docs/EVALS.md](docs/EVALS.md)).
 
 ## Tech stack
 
@@ -15,9 +15,14 @@ Java 22 · Spring Boot 4 · Spring Data JPA · MySQL · Thymeleaf · Google Gemi
 ## How the hint feature works
 
 ```
-problem ──▶ retrieve similar reference problems ──▶ build prompt with their hint approaches ──▶ Gemini ──▶ Socratic hint
-               (hint_reference table, loaded from hints.txt on first startup)
+hints.txt ──(startup)──▶ hint_reference table ──▶ Gemini embeddings, stored as vectors in MySQL
+
+problem (title + topic + notes) ──▶ query embedding ──▶ score every entry:
+        0.8 × cosine similarity + 0.2 × tag match   (own entry excluded)
+    ──▶ top 3 ──▶ prompt with their hint approaches ──▶ Gemini ──▶ Socratic hint
 ```
+
+If the embedding API is unavailable, retrieval falls back to tag matching so hints keep working. Set `hints.retriever=tag` to use the baseline.
 
 ## Getting started
 
@@ -51,7 +56,7 @@ Then open http://localhost:8080.
 ## Roadmap
 
 - [x] Evaluation harness for retrieval and hint quality (Hit@3, MRR, LLM-as-judge); see [docs/EVALS.md](docs/EVALS.md)
-- [ ] Embedding-based retrieval with combined semantic and tag ranking
+- [x] Embedding-based retrieval with combined semantic and tag ranking
 - [ ] Hints in stages, with caching and a fallback
 - [ ] SM-2 scheduling with graded reviews and review history
 - [ ] Docker Compose, CI, deployment

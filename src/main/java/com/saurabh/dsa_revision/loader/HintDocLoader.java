@@ -1,7 +1,11 @@
 package com.saurabh.dsa_revision.loader;
 
 import com.saurabh.dsa_revision.entity.HintReference;
+import com.saurabh.dsa_revision.rag.CorpusEmbedder;
+import com.saurabh.dsa_revision.rag.EmbeddingModel;
 import com.saurabh.dsa_revision.repository.HintReferenceRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
@@ -15,18 +19,39 @@ import java.util.List;
 @Component
 public class HintDocLoader implements CommandLineRunner {
 
-    private final HintReferenceRepository repo;
+    private static final Logger log = LoggerFactory.getLogger(HintDocLoader.class);
 
-    public HintDocLoader(HintReferenceRepository repo) {
+    private final HintReferenceRepository repo;
+    private final EmbeddingModel embeddingModel;
+
+    public HintDocLoader(HintReferenceRepository repo, EmbeddingModel embeddingModel) {
         this.repo = repo;
+        this.embeddingModel = embeddingModel;
     }
 
     @Override
     public void run(String... args) throws Exception {
-        if (repo.count() > 0) return; // already loaded, skip
+        if (repo.count() == 0) {
+            repo.saveAll(loadClasspathCorpus());
+            log.info("Loaded {} hint reference entries.", repo.count());
+        }
+        embedCorpus();
+    }
 
-        repo.saveAll(loadClasspathCorpus());
-        System.out.println("Loaded " + repo.count() + " hint reference entries.");
+    /**
+     * Computes embeddings for entries that don't have one yet (or were embedded with another model).
+     * Failure is non-fatal: the app still starts and retrieval falls back to tag matching.
+     */
+    private void embedCorpus() {
+        try {
+            var updated = CorpusEmbedder.embedMissing(repo.findAll(), embeddingModel);
+            if (!updated.isEmpty()) {
+                repo.saveAll(updated);
+                log.info("Embedded {} hint reference entries with {}.", updated.size(), embeddingModel.name());
+            }
+        } catch (Exception e) {
+            log.warn("Could not embed hint corpus ({}); retrieval will fall back to tag matching.", e.getMessage());
+        }
     }
 
     /** Reads and parses {@code hints.txt} from the classpath. */

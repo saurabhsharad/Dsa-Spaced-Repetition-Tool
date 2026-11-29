@@ -34,8 +34,18 @@ class RetrievalEvalTest {
 
     @BeforeAll
     static void load() throws Exception {
-        corpus = HintDocLoader.loadClasspathCorpus();
-        cases = EvalCase.load();
+        if (corpus == null) corpus = HintDocLoader.loadClasspathCorpus();
+        if (cases == null) cases = EvalCase.load();
+    }
+
+    static List<HintReference> corpus() throws Exception {
+        load();
+        return corpus;
+    }
+
+    static List<EvalCase> cases() throws Exception {
+        load();
+        return cases;
     }
 
     @Test
@@ -53,6 +63,7 @@ class RetrievalEvalTest {
     }
 
     static Metrics evaluate(HintRetriever retriever) throws Exception {
+        load();
         double hits = 0, mrr = 0, found = 0, totalExpected = 0, empty = 0;
         StringBuilder rows = new StringBuilder();
 

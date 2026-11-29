@@ -2,6 +2,7 @@ package com.saurabh.dsa_revision.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 
 @Entity
 @Table(name = "hint_reference")
@@ -26,4 +27,12 @@ public class HintReference {
 
     @Column(columnDefinition = "TEXT", nullable = false)
     private String solutionText;
+
+    /** Embedding vector as little-endian float32 bytes (see rag.Vectors). */
+    @ToString.Exclude
+    @Column(columnDefinition = "MEDIUMBLOB")
+    private byte[] embedding;
+
+    /** Which embedding model produced {@link #embedding}; re-embedded when the model changes. */
+    private String embeddingModel;
 }
