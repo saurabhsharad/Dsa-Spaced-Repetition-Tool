@@ -1,0 +1,33 @@
+# RAG evaluation set.
+#
+# Each line: title | topic | difficulty | expected related corpus problems (;) | forbidden spoiler terms (;)
+#
+# - Query problems are deliberately NOT in hints.txt: the job is to find *similar* problems.
+# - "topic" is what a user would plausibly type in the Add Problem form. About half match
+#   the corpus tag spelling exactly (e.g. "sliding-window"), half use natural phrasing
+#   (e.g. "Sliding Window", "DP"), so the set doesn't favour any one retriever.
+# - "expected" lists corpus problems sharing the core technique. A hit = any of them in the top 3.
+# - "forbidden" terms in a hint count as a spoiler (the prompt says not to name the algorithm).
+
+3Sum | Two Pointers | MEDIUM | Trapping Rain Water; Valid Palindrome; Two Sum | two pointer; two-pointer; sort the array
+Container With Most Water | two-pointers | MEDIUM | Trapping Rain Water; Valid Palindrome | two pointer; two-pointer
+Minimum Window Substring | Sliding Window | HARD | Longest Substring Without Repeating Characters; Permutation in String; Sliding Window Maximum | sliding window
+Longest Repeating Character Replacement | sliding-window | MEDIUM | Longest Substring Without Repeating Characters; Permutation in String | sliding window
+House Robber | Dynamic Programming | MEDIUM | Coin Change; Maximum Subarray; Longest Increasing Subsequence | dynamic programming; dp array; memoization
+Climbing Stairs | DP | EASY | Coin Change; Word Break; Maximum Subarray | dynamic programming; fibonacci; memoization
+Edit Distance | dynamic-programming | HARD | Word Break; Longest Increasing Subsequence; Coin Change | dynamic programming; dp table; levenshtein
+Search in Rotated Sorted Array | Binary Search | MEDIUM | Binary Search; Median of Two Sorted Arrays | binary search
+Koko Eating Bananas | binary-search | MEDIUM | Binary Search; Median of Two Sorted Arrays | binary search
+Group Anagrams | HashMap | MEDIUM | Two Sum; Top K Frequent Elements | hashmap; hash map; sort each string
+Contains Duplicate | Arrays | EASY | Two Sum | hashset; hash set; hashmap
+Rotting Oranges | Graphs | MEDIUM | Number of Islands; Binary Tree Level Order Traversal | bfs; breadth-first; breadth first
+Course Schedule | graph | MEDIUM | Number of Islands; Clone Graph | topological sort; kahn; cycle detection
+Invert Binary Tree | Trees | EASY | Maximum Depth of Binary Tree | recursion; recursively; swap the left and right
+Binary Tree Right Side View | tree | MEDIUM | Binary Tree Level Order Traversal; Maximum Depth of Binary Tree | bfs; level order
+Kth Largest Element in an Array | Heap / Priority Queue | MEDIUM | Top K Frequent Elements | heap; priority queue; quickselect
+Daily Temperatures | Stack | MEDIUM | Valid Parentheses; Sliding Window Maximum | monotonic stack; stack
+Insert Interval | Intervals | MEDIUM | Merge Intervals | merge
+Jump Game | Greedy | MEDIUM | Merge Intervals; Maximum Subarray | greedy
+Product of Array Except Self | array | MEDIUM | Trapping Rain Water; Best Time to Buy and Sell Stock | prefix product; prefix and suffix
+Subarray Sum Equals K | array | MEDIUM | Two Sum; Maximum Subarray | prefix sum; hashmap
+Decode Ways | string | MEDIUM | Word Break; Coin Change | dynamic programming; dp

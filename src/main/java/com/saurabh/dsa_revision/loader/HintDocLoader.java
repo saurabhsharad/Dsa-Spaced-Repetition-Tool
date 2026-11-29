@@ -6,7 +6,11 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 public class HintDocLoader implements CommandLineRunner {
@@ -21,12 +25,22 @@ public class HintDocLoader implements CommandLineRunner {
     public void run(String... args) throws Exception {
         if (repo.count() > 0) return; // already loaded, skip
 
-        ClassPathResource resource = new ClassPathResource("hints.txt");
-        String content = new String(resource.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        repo.saveAll(loadClasspathCorpus());
+        System.out.println("Loaded " + repo.count() + " hint reference entries.");
+    }
 
-        String[] blocks = content.split("===");
+    /** Reads and parses {@code hints.txt} from the classpath. */
+    public static List<HintReference> loadClasspathCorpus() throws IOException {
+        try (InputStream in = new ClassPathResource("hints.txt").getInputStream()) {
+            return parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
 
-        for (String block : blocks) {
+    /** Parses the {@code ===}-separated hint format into entries (ids unset). */
+    public static List<HintReference> parse(String content) {
+        List<HintReference> entries = new ArrayList<>();
+
+        for (String block : content.split("===")) {
             block = block.trim();
             if (block.isEmpty()) continue;
 
@@ -40,11 +54,8 @@ public class HintDocLoader implements CommandLineRunner {
                 else if (line.startsWith("Solution:")) entry.setSolutionText(line.substring(9).trim());
             }
 
-            if (entry.getProblemName() != null) {
-                repo.save(entry);
-            }
+            if (entry.getProblemName() != null) entries.add(entry);
         }
-
-        System.out.println("Loaded " + repo.count() + " hint reference entries.");
+        return entries;
     }
 }

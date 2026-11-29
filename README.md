@@ -50,7 +50,7 @@ Then open http://localhost:8080.
 
 ## Roadmap
 
-- [ ] Evaluation harness for retrieval and hint quality (Hit@3, MRR, LLM-as-judge)
+- [x] Evaluation harness for retrieval and hint quality (Hit@3, MRR, LLM-as-judge); see [docs/EVALS.md](docs/EVALS.md)
 - [ ] Embedding-based retrieval with combined semantic and tag ranking
 - [ ] Hints in stages, with caching and a fallback
 - [ ] SM-2 scheduling with graded reviews and review history
