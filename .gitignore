@@ -13,3 +13,6 @@ target/
 # Local secrets
 .env
 application-local.properties
+
+# Cached Gemini responses from eval runs
+.eval-cache/

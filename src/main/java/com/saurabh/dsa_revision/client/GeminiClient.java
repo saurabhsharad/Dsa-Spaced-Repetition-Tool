@@ -29,7 +29,8 @@ public class GeminiClient {
                 new GeminiRequest.Content(List.of(new GeminiRequest.Part(prompt)))));
 
         var response = restClient.post()
-                .uri(BASE_URL + model + ":generateContent?key=" + apiKey)
+                .uri(BASE_URL + model + ":generateContent")
+                .header("x-goog-api-key", apiKey)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(requestBody)
                 .retrieve()

@@ -8,11 +8,13 @@ Measures the hint feature in two parts: does **retrieval** find related referenc
 # Retrieval only: in memory, no database or API key needed
 ./mvnw test -Dtest=RetrievalEvalTest
 
-# Retrieval + hint quality: calls Gemini twice per case (~44 calls)
+# Retrieval + hint quality: ~23 Gemini calls (one per case + one judge call), cached in .eval-cache/
 GEMINI_API_KEY=your_key ./mvnw test -Dtest='RetrievalEvalTest,HintQualityEvalTest'
 ```
 
 Reports are written to `target/eval/*.md`.
+
+**Free-tier quota:** Gemini's free tier allows only about 20 requests per day per model. If the limit is hit, the test writes a partial report and is marked skipped; rerun after the reset and it resumes from the cache. Set `GEMINI_MODEL` to use a model with a higher free quota.
 
 ## Test set
 
