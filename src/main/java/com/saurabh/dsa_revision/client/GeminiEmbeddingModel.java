@@ -51,6 +51,7 @@ public class GeminiEmbeddingModel implements EmbeddingModel {
     }
 
     private List<float[]> embed(List<String> texts) {
+        if (apiKey == null || apiKey.isBlank()) throw new IllegalStateException("GEMINI_API_KEY is not set");
         List<float[]> out = new ArrayList<>(texts.size());
         for (int from = 0; from < texts.size(); from += MAX_BATCH) {
             List<String> chunk = texts.subList(from, Math.min(from + MAX_BATCH, texts.size()));

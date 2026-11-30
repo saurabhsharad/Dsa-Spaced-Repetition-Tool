@@ -25,6 +25,7 @@ public class GeminiClient {
     }
 
     public String generate(String prompt) {
+        if (apiKey == null || apiKey.isBlank()) throw new IllegalStateException("GEMINI_API_KEY is not set");
         var requestBody = new GeminiRequest(List.of(
                 new GeminiRequest.Content(List.of(new GeminiRequest.Part(prompt)))));
 
