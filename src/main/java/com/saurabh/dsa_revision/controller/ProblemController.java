@@ -1,5 +1,6 @@
 package com.saurabh.dsa_revision.controller;
 
+import com.saurabh.dsa_revision.dto.HintResponse;
 import com.saurabh.dsa_revision.service.HintService;
 import com.saurabh.dsa_revision.service.ProblemService;
 import com.saurabh.dsa_revision.entity.Difficulty;
@@ -16,14 +17,14 @@ public class ProblemController {
     private final HintService hintService;
 
     public ProblemController(ProblemService problemService, HintService hintService) {
-        this.problemService = problemService; // whatever your existing assignment is
+        this.problemService = problemService;
         this.hintService = hintService;
     }
 
     @GetMapping("/problems/{id}/hint")
     @ResponseBody
-    public String getHint(@PathVariable Long id) {
-        return hintService.generateHint(id);
+    public HintResponse getHint(@PathVariable Long id, @RequestParam(defaultValue = "1") int level) {
+        return hintService.getHint(id, level);
     }
 
     // Home page - Due Today dashboard
@@ -59,6 +60,7 @@ public class ProblemController {
     @GetMapping("/problems/{id}")
     public String problemDetail(@PathVariable Long id, Model model) {
         model.addAttribute("problem", problemService.getProblemById(id));
+        model.addAttribute("related", hintService.relatedProblems(id));
         return "problem-detail";
     }
 

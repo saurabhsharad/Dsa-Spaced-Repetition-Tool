@@ -16,3 +16,6 @@ application-local.properties
 
 # Cached Gemini responses from eval runs
 .eval-cache/
+
+# Local preview config
+.claude/launch.json

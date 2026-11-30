@@ -6,6 +6,7 @@ A Spring Boot app for revising Data Structures & Algorithms problems using space
 
 - **Problem tracking**: log problems with topic, difficulty, link and notes.
 - **Spaced repetition**: each problem gets a revision schedule; the dashboard shows what's due today.
+- **Hints in three levels**: a Socratic nudge, then the key insight, then an approach outline. Gemini hints are saved per problem and level, so asking again costs no API call. If Gemini is down or out of quota, the app shows the closest similar problem's reference hint instead of an error.
 - **AI hints (RAG)**: when you're stuck, the app finds similar reference problems by meaning (Gemini embeddings + tag matching) and asks Gemini for a short Socratic hint, a nudge rather than the solution. Retrieval quality is measured with an evaluation set (see [docs/EVALS.md](docs/EVALS.md)).
 
 ## Tech stack
@@ -57,6 +58,6 @@ Then open http://localhost:8080.
 
 - [x] Evaluation harness for retrieval and hint quality (Hit@3, MRR, LLM-as-judge); see [docs/EVALS.md](docs/EVALS.md)
 - [x] Embedding-based retrieval with combined semantic and tag ranking
-- [ ] Hints in stages, with caching and a fallback
+- [x] Hints in stages, with caching and a fallback
 - [ ] SM-2 scheduling with graded reviews and review history
 - [ ] Docker Compose, CI, deployment

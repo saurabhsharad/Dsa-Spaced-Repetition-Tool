@@ -73,6 +73,23 @@
                 </div>
             </div>
 
+            <div class="card shadow-sm mt-4" th:if="${related != null and !related.isEmpty()}">
+                <div class="card-body">
+                    <h6 class="fw-semibold mb-1">Related problems</h6>
+                    <p class="small text-muted mb-3">Similar problems from the reference set: compare how they are approached.</p>
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-center"
+                            th:each="r : ${related}">
+                            <span th:text="${r.name()}"></span>
+                            <span>
+                                <span class="badge bg-light text-dark border me-1" th:text="${r.tags()}"></span>
+                                <span class="badge bg-secondary" th:text="${r.difficulty()}"></span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
             <a href="/problems" class="btn btn-outline-secondary mt-3">← Back to Problems</a>
         </div>
     </div>

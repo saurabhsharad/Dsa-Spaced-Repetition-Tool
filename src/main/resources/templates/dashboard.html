@@ -49,7 +49,7 @@
                         </div>
 
                         <!-- Step 2: Forgot clicked -> choose Hint or Confirm -->
-                        <div th:id="'step2-' + ${revision.id}" class="d-flex gap-2 mt-2" style="display:none;">
+                        <div th:id="'step2-' + ${revision.id}" class="d-flex d-none gap-2 mt-2">
                             <button type="button" class="btn btn-outline-primary btn-sm"
                                     th:onclick="'getHint(' + ${revision.id} + ',' + ${revision.problem.id} + ')'">💡 Get Hint</button>
                             <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
@@ -58,11 +58,16 @@
                             </form>
                         </div>
 
-                        <!-- Step 3: hint text shows here -->
-                        <div th:id="'hintbox-' + ${revision.id}" class="alert alert-info mt-2" style="display:none;"></div>
+                        <!-- Step 3: hints (up to 3 levels) show here -->
+                        <div th:id="'hintbox-' + ${revision.id}" class="mt-2 d-none">
+                            <div class="hint-list"></div>
+                            <button type="button" class="btn btn-outline-primary btn-sm next-hint" style="display:none;"
+                                    th:onclick="'getHint(' + ${revision.id} + ',' + ${revision.problem.id} + ')'"></button>
+                            <div class="related small text-muted mt-2"></div>
+                        </div>
 
                         <!-- Step 4: after hint, Solved/Forgot again -->
-                        <div th:id="'step4-' + ${revision.id}" class="d-flex gap-2 mt-2" style="display:none;">
+                        <div th:id="'step4-' + ${revision.id}" class="d-flex d-none gap-2 mt-2">
                             <form th:action="@{/revision/{id}(id=${revision.id})}" method="post">
                                 <input type="hidden" name="solved" value="true">
                                 <button class="btn btn-success btn-sm">✓ Solved</button>
@@ -81,26 +86,77 @@
 </div>
 
 <script>
+    // Bootstrap's d-flex is !important, so toggle d-none rather than style.display.
+    function show(id) { document.getElementById(id).classList.remove('d-none'); }
+    function hide(id) { document.getElementById(id).classList.add('d-none'); }
+
     function showForgotOptions(revisionId) {
-        document.getElementById('step1-' + revisionId).style.display = 'none';
-        document.getElementById('step2-' + revisionId).style.display = 'flex';
+        hide('step1-' + revisionId);
+        show('step2-' + revisionId);
     }
 
+    const HINT_LABELS = {1: 'Nudge', 2: 'Key insight', 3: 'Approach'};
+    const nextLevel = {};
+
     async function getHint(revisionId, problemId) {
-        const hintBox = document.getElementById('hintbox-' + revisionId);
-        hintBox.style.display = 'block';
-        hintBox.innerText = 'Loading hint...';
+        const box = document.getElementById('hintbox-' + revisionId);
+        const list = box.querySelector('.hint-list');
+        const nextBtn = box.querySelector('.next-hint');
+        const level = nextLevel[revisionId] || 1;
+
+        show('hintbox-' + revisionId);
+        hide('step2-' + revisionId);
+        show('step4-' + revisionId);
+        nextBtn.disabled = true;
+
+        const loading = document.createElement('div');
+        loading.className = 'alert alert-light py-2 mb-2';
+        loading.textContent = 'Loading hint ' + level + '...';
+        list.appendChild(loading);
 
         try {
-            const response = await fetch('/problems/' + problemId + '/hint');
-            const hintText = await response.text();
-            hintBox.innerText = hintText;
-        } catch (err) {
-            hintBox.innerText = 'Could not load hint. Try again.';
-        }
+            const response = await fetch('/problems/' + problemId + '/hint?level=' + level);
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const hint = await response.json();
+            list.replaceChild(renderHint(hint), loading);
+            renderRelated(box.querySelector('.related'), hint.related);
 
-        document.getElementById('step2-' + revisionId).style.display = 'none';
-        document.getElementById('step4-' + revisionId).style.display = 'flex';
+            if (hint.level < hint.maxLevel) {
+                nextLevel[revisionId] = hint.level + 1;
+                nextBtn.textContent = 'Still stuck? Next hint (' + (hint.level + 1) + '/' + hint.maxLevel + ')';
+                nextBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'none';
+            }
+        } catch (err) {
+            loading.className = 'alert alert-danger py-2 mb-2';
+            loading.textContent = 'Could not load hint. Try again.';
+            setTimeout(() => loading.remove(), 3000);
+        }
+        nextBtn.disabled = false;
+    }
+
+    function renderHint(hint) {
+        const el = document.createElement('div');
+        el.className = 'alert py-2 mb-2 ' + (hint.source === 'REFERENCE' ? 'alert-warning' : 'alert-info');
+
+        const label = document.createElement('div');
+        label.className = 'small fw-semibold mb-1';
+        label.textContent = 'Hint ' + hint.level + ' · ' + HINT_LABELS[hint.level]
+            + (hint.source === 'REFERENCE' ? ' · from a similar problem (AI unavailable)' : '');
+
+        const text = document.createElement('div');
+        text.style.whiteSpace = 'pre-line';
+        text.textContent = hint.text;
+
+        el.append(label, text);
+        return el;
+    }
+
+    function renderRelated(container, related) {
+        container.textContent = related && related.length
+            ? 'Related: ' + related.map(r => r.name).join(' · ')
+            : '';
     }
 </script>
 
