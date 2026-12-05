@@ -81,6 +81,17 @@ All settings come from environment variables. See [`.env.example`](.env.example)
 | `GEMINI_API_KEY` | empty | Gemini API key; without it the app uses tag retrieval and reference hints |
 | `PORT` | `8080` | HTTP port (set automatically by most hosts) |
 | `SHOW_SQL` | `false` | Log SQL statements |
+| `DEMO_MODE` | `false` | Seed sample problems on an empty database and mark all problems due on each start |
+
+## Deploying (Render + Aiven MySQL, free)
+
+The repo includes a Render Blueprint ([`render.yaml`](render.yaml)) that builds the Dockerfile and redeploys on every push to `main`.
+
+1. Create a free MySQL service on [Aiven](https://aiven.io) and note its host, port, user and password.
+2. In [Render](https://render.com): **New → Blueprint**, pick this repository.
+3. Fill in the secrets: `DB_URL` = `jdbc:mysql://<host>:<port>/defaultdb?sslMode=REQUIRED`, `DB_USERNAME`, `DB_PASSWORD`, and optionally `GEMINI_API_KEY`.
+
+The deployment runs in demo mode: it has no user accounts, so all visitors share one set of sample problems. The free instance sleeps after 15 minutes idle, so the first request can take about a minute.
 
 ## Tests
 
@@ -96,5 +107,6 @@ Runs unit tests, the tag-retrieval eval, and a full-app test against a throwaway
 - [x] Embedding-based retrieval with combined semantic and tag ranking
 - [x] Hints in stages, with caching and a fallback
 - [x] Docker Compose and CI
-- [ ] Public deployment
+- [ ] Public deployment (Render config ready)
+- [ ] User accounts (Sign in with Google/GitHub) and per-user data
 - [ ] SM-2 scheduling with graded reviews and review history

@@ -7,6 +7,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
 import java.util.List;
 
 @Component
@@ -14,7 +15,8 @@ public class GeminiClient {
 
     private static final String BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
 
-    private final RestClient restClient = RestClient.create();
+    // Generation with thinking can take ~20 s; embeddings are quick.
+    private final RestClient restClient = GeminiHttp.restClient(Duration.ofSeconds(45));
     private final String apiKey;
     private final String model;
 

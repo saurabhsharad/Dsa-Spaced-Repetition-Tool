@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -23,7 +24,8 @@ public class GeminiEmbeddingModel implements EmbeddingModel {
     private static final String BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final int MAX_BATCH = 50;
 
-    private final RestClient restClient = RestClient.create();
+    // Generation with thinking can take ~20 s; embeddings are quick.
+    private final RestClient restClient = GeminiHttp.restClient(Duration.ofSeconds(15));
     private final String apiKey;
     private final String model;
 
